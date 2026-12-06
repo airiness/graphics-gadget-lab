@@ -29,4 +29,4 @@ and tests.
 - Visual Studio 2026
 - MSVC toolset v145
 - C++20
-- Vulkan SDK 1.3.296.0
+- Vulkan SDK 1.4.363.1

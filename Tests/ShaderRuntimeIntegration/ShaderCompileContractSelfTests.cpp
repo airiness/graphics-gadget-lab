@@ -254,9 +254,9 @@ namespace gglab
 			return recordPath;
 		}
 
-		constexpr std::wstring_view VulkanSdkValidationBaseline = L"1.3.296.0";
+		constexpr std::wstring_view VulkanSdkValidationBaseline = L"1.4.363.1";
 		constexpr std::string_view SpirVToolsValidationBaseline =
-			"SPIRV-Tools v2024.4 v2024.4.rc1-0-g6dcc7e35";
+			"SPIRV-Tools v2026.4 v2026.4-0-gef96ed76";
 
 		struct SpirVValidatorInfo
 		{
