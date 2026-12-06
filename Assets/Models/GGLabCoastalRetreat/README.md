@@ -60,8 +60,10 @@ existing projection and remains the source of its versioned temporal paths.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File Tests/Verification/RunVerification.ps1 -Suite coastal-assets
-Build/Output/x64/Develop/GraphicsGadgetLab.exe --self-test app-content-registration
 ```
+
+For CPU import checks, follow the shared
+[installed-content verification](../README.md#verify-installed-content).
 
 Capture through the project's `gglab-frame-capture` skill. Sidecars include
 `content.assetBundle` and schema-versioned `sceneInputs` from the built frame:

@@ -120,8 +120,10 @@ From the code repository root:
 ```powershell
 ./Build/Output/x64/Debug/GraphicsGadgetLab.exe --demo atrium --rhi dx12
 ./Build/Output/x64/Debug/GraphicsGadgetLab.exe --demo atrium --rhi vulkan
-./Build/Output/x64/Debug/GraphicsGadgetLab.exe --self-test app-content-registration
 ```
+
+For CPU import checks, follow the shared
+[installed-content verification](../README.md#verify-installed-content).
 
 `--demo atrium` loads this bundle through production asset preparation.
 Use `WinApp` and `ShaderCompiler` outputs built from the same code revision.

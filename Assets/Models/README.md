@@ -19,22 +19,24 @@ capture baselines and import checks.
 
 ## Verify installed content
 
-Build WinApp and ShaderCompiler from the same code revision using the setup in
-the repository [README](../../README.md). From the repository root, run:
+Build WinAppTests using the setup in the repository [README](../../README.md).
+From the repository root, run:
 
 ```powershell
-./Build/Output/x64/Debug/GraphicsGadgetLab.exe --self-test app-content-registration
+./Build/Output/x64/Debug/WinAppTests.exe --suite app-content-registration
 ```
 
 The suite imports installed fixtures through the production asset pipeline and
 checks their geometry, texture semantics, material inputs and registered views.
-Use the individual asset README's DX12/Vulkan launch commands for presentation
-and visual checks. CPU import tests do not establish GPU rendering correctness.
+For presentation and visual checks, build WinApp and ShaderCompiler from the same
+code revision and use the individual asset README's DX12/Vulkan launch commands.
+CPU import tests do not establish GPU rendering correctness.
 
 For a frozen rendering comparison, use that capture record's manifest,
 exported assets and rendering settings. The [Coastal Atrium baseline](../Media/GGLabCoastalAtrium/Baseline1/CAPTURE.md)
 links the frozen manifest. `Scripts/Verification/ValidateRenderingBaseline.ps1` accepts
-baseline schema version 2 and checks Runtime asset and screenshot hashes within
-this repository. The [capture evidence format](../Media/CAPTURE_EVIDENCE.md)
+baseline schema versions 2 and 3 and checks Runtime asset and screenshot hashes
+within this repository. Version 3 also checks supporting capture evidence files.
+The [capture evidence format](../Media/CAPTURE_EVIDENCE.md)
 describes investigation records. Authoring preservation checks belong to the
 authoring workspace.

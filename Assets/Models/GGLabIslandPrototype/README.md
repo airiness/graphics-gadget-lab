@@ -22,8 +22,10 @@ replacing a bundle; this workflow does not provide live file watching.
 ```powershell
 ./Build/Output/x64/Debug/GraphicsGadgetLab.exe --demo island --rhi dx12 --absolute-mouse --no-devtools
 ./Build/Output/x64/Debug/GraphicsGadgetLab.exe --demo island --rhi vulkan --absolute-mouse --no-devtools
-./Build/Output/x64/Debug/GraphicsGadgetLab.exe --self-test app-content-registration
 ```
+
+For CPU import checks, follow the shared
+[installed-content verification](../README.md#verify-installed-content).
 
 The preset uses the existing Forward PBR pipeline and asynchronous Model Loading.
 It creates one model entity at identity, without recentering or scaling. Assimp's
