@@ -210,7 +210,6 @@ namespace gglab
 			forwardPlusValidationEnabled = validation.IsActive();
 		}
 		forwardPlusResources.m_LightBaseIndex = context.m_RenderScene.m_LightBaseIndex;
-		forwardPlusResources.m_LightTableCapacity = context.m_RenderScene.m_LightCount;
 		forwardPlusResources.m_DirectionalLightCount =
 			context.m_RenderScene.m_DirectionalLightCount;
 		forwardPlusResources.m_LocalLightCount = context.m_RenderScene.m_LocalLightCount;

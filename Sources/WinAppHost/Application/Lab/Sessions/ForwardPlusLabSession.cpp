@@ -446,8 +446,7 @@ namespace gglab
 		// frames provide representative timing.
 		if (!m_DebugReadback->IsHdrDiffRequested() && hasCullSample && hasOpaqueSample)
 		{
-			m_DebugReadback->RecordForwardPlusGpuTiming(
-				frame.m_FrameIndex, cullMilliseconds, opaqueMilliseconds);
+			m_DebugReadback->RecordForwardPlusGpuTiming(cullMilliseconds, opaqueMilliseconds);
 		}
 	}
 

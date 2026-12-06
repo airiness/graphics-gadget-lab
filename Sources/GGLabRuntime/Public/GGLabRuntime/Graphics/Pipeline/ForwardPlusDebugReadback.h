@@ -54,7 +54,6 @@ namespace gglab
 
 	struct ForwardPlusPerformanceReadback
 	{
-		uint64_t m_ForwardPlusFrameSerial = 0;
 		double m_ForwardPlusCullMilliseconds = 0.0;
 		double m_ForwardPlusOpaqueMilliseconds = 0.0;
 		bool m_HasForwardPlusSample = false;
@@ -121,8 +120,8 @@ namespace gglab
 		void MarkGridScheduled(uint32_t bufferIndex, uint64_t frameSerial,
 			const RHIFencePoint& fence, uint64_t requestGeneration,
 			const ForwardPlusTileGrid& tileGrid) noexcept;
-		void RecordForwardPlusGpuTiming(uint64_t frameSerial, double cullMilliseconds,
-			double opaqueMilliseconds) noexcept;
+		void RecordForwardPlusGpuTiming(
+			double cullMilliseconds, double opaqueMilliseconds) noexcept;
 
 		[[nodiscard]] RHIBufferHandle GetBuffer(uint32_t bufferIndex) const noexcept;
 		[[nodiscard]] RHIBufferHandle GetHdrDiffBuffer(uint32_t bufferIndex) const noexcept;

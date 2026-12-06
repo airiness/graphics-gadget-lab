@@ -490,11 +490,10 @@ namespace gglab
 		};
 	}
 
-	void ForwardPlusDebugReadback::RecordForwardPlusGpuTiming(uint64_t frameSerial,
+	void ForwardPlusDebugReadback::RecordForwardPlusGpuTiming(
 		double cullMilliseconds, double opaqueMilliseconds) noexcept
 	{
 		std::scoped_lock lock(m_ResultMutex);
-		m_Performance.m_ForwardPlusFrameSerial = frameSerial;
 		m_Performance.m_ForwardPlusCullMilliseconds = cullMilliseconds;
 		m_Performance.m_ForwardPlusOpaqueMilliseconds = opaqueMilliseconds;
 		m_Performance.m_HasForwardPlusSample = true;

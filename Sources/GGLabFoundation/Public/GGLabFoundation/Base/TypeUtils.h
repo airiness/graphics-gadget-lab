@@ -2,11 +2,8 @@
 
 #include "GGLabFoundation/Base/CoreMacros.h"
 
-#include <concepts>
 #include <cstddef>
-#include <ranges>
 #include <type_traits>
-#include <utility>
 
 namespace gglab::utils
 {
@@ -24,50 +21,19 @@ namespace gglab::utils
 		return static_cast<std::underlying_type_t<E>>(e);
 	}
 
-	void tag_invoke();
-
-	namespace detail
+	template <Enum E> [[nodiscard]] constexpr std::size_t ToIndex(E e) noexcept
 	{
-		template <typename Tag, typename... Args>
-		concept TagInvocable = requires(
-			const Tag& tag, Args&&... args) {
-			tag_invoke(tag, std::forward<Args>(args)...);
-		};
+		using UT = std::underlying_type_t<E>;
+		const UT value = ToUnderlying(e);
 
-		template <typename Tag, typename... Args>
-		using tag_invoke_result_t =
-			decltype(tag_invoke(std::declval<Tag>(), std::declval<Args>()...));
-	}
-
-	struct ToIndexType
-	{
-		template <Enum E> [[nodiscard]] constexpr std::size_t operator()(E e) const noexcept
+		if constexpr (std::is_signed_v<UT>)
 		{
-			if constexpr (detail::TagInvocable<ToIndexType, E>)
-			{
-				using Result = detail::tag_invoke_result_t<ToIndexType, E>;
-				static_assert(std::integral<Result>,
-					"tag_invoke(ToIndexType, E) must return an integral type.");
-				return static_cast<std::size_t>(tag_invoke(*this, e));
-			}
-			else
-			{
-				using UT = std::underlying_type_t<E>;
-				const UT value = ToUnderlying(e);
-
-				if constexpr (std::is_signed_v<UT>)
-				{
-					GGLAB_ASSERT_MSG(
-						value >= 0, "Enum value is negative; not valid as an array index.");
-				}
-
-				using UUT = std::make_unsigned_t<UT>;
-				return static_cast<std::size_t>(static_cast<UUT>(value));
-			}
+			GGLAB_ASSERT_MSG(value >= 0, "Enum value is negative; not valid as an array index.");
 		}
-	};
 
-	inline constexpr ToIndexType ToIndex{};
+		using UUT = std::make_unsigned_t<UT>;
+		return static_cast<std::size_t>(static_cast<UUT>(value));
+	}
 
 	template <Enum E>
 	[[nodiscard]] constexpr std::size_t ToIndexChecked(E e, E countSentinel) noexcept
@@ -90,16 +56,5 @@ namespace gglab::utils
 		requires requires { E::Count; }
 	{
 		return ToIndex(E::Count);
-	}
-
-	template <Enum E> constexpr auto EnumRange() noexcept
-	{
-		return std::views::iota(std::size_t{ 0 }, EnumCount<E>()) |
-			std::views::transform(
-				[](std::size_t index)
-				{
-					using UT = std::underlying_type_t<E>;
-					return static_cast<E>(static_cast<UT>(index));
-				});
 	}
 }

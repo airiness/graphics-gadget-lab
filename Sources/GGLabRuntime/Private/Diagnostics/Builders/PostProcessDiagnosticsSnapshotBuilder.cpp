@@ -23,7 +23,6 @@ namespace gglab
 			diagnostics.m_Width = static_cast<uint32_t>(desc.m_Extent.m_Width);
 			diagnostics.m_Height = desc.m_Extent.m_Height;
 			diagnostics.m_Format = desc.m_Format;
-			diagnostics.m_ColorState = color.m_State;
 			diagnostics.m_PreExposure = color.m_PreExposure;
 			diagnostics.m_LogicalBytes = desc.m_Extent.m_Width * desc.m_Extent.m_Height *
 				desc.m_Extent.m_Depth * desc.m_ArraySize *

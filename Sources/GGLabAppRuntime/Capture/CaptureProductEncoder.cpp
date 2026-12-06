@@ -67,7 +67,6 @@ namespace gglab
 		{
 			return { .m_Failure = "The captured image could not be encoded as PNG." };
 		}
-		product.m_ImageIndex = 0;
 		content.m_Files.push_back({ .m_Suffix = ".png", .m_Bytes = std::move(*bytes),
 			.m_Stage = CaptureWriteStage::WritingImage });
 		content.m_Files.push_back({ .m_Suffix = ".json",

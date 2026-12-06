@@ -174,7 +174,6 @@ namespace gglab
 		void UpdateCamera(float deltaTime) noexcept;
 		LabParameterSet& GetMutableParameters() noexcept { return m_Parameters; }
 		ViewRenderProfile& GetMutableViewRenderProfile() noexcept { return m_ViewRenderProfile; }
-		const LabRunConfig& GetRunConfig() const noexcept { return m_RunConfig; }
 		AssetOwnerScope& GetAssetOwnerScope() noexcept;
 		void ResetAssetInterests() noexcept;
 
@@ -187,7 +186,6 @@ namespace gglab
 		void SetRenderPipeline(std::unique_ptr<RenderPipelineBase> renderPipeline) noexcept;
 
 		DemoServices m_Services{};
-		LabRunConfig m_RunConfig{};
 		World m_World;
 
 	private:

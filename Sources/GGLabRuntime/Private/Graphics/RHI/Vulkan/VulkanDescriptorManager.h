@@ -176,7 +176,6 @@ namespace gglab
 
 		[[nodiscard]] Kind GetKind() const noexcept { return m_Kind; }
 		[[nodiscard]] VkImageView GetImageView() const noexcept override { return m_ImageView; }
-		[[nodiscard]] VkBufferView GetBufferView() const noexcept { return m_BufferView; }
 		[[nodiscard]] VkSampler GetSampler() const noexcept { return m_Sampler; }
 		[[nodiscard]] const std::shared_ptr<void>& GetParentOwner() const noexcept
 		{

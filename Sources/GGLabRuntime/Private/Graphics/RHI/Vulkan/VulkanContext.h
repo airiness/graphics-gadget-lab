@@ -94,10 +94,6 @@ namespace gglab
 		{
 			return m_SwapChainGeneration;
 		}
-		[[nodiscard]] bool IsValidationRequested() const noexcept
-		{
-			return m_ValidationRequested;
-		}
 		[[nodiscard]] bool IsDeviceLost() const noexcept override;
 		[[nodiscard]] uint64_t GetSubmittedTimelineValue() const noexcept;
 		[[nodiscard]] bool TryGetCompletedTimelineValue(uint64_t& outValue) const noexcept;

@@ -971,7 +971,6 @@ namespace gglab
 		const RHITextureViewHandle view = m_TextureViews.Allocate();
 		TextureViewSlot& viewSlot = m_TextureViews.SlotAt(view.Index());
 		viewSlot.m_Key = key;
-		viewSlot.m_ParentImage = slot->m_Resource->Get();
 		viewSlot.m_DescriptorIndex = descriptorIndex;
 		viewSlot.m_Backing = std::move(backing);
 		m_TextureViewCache.emplace(key, view);
@@ -1099,7 +1098,6 @@ namespace gglab
 		const RHIBufferViewHandle view = m_BufferViews.Allocate();
 		BufferViewSlot& viewSlot = m_BufferViews.SlotAt(view.Index());
 		viewSlot.m_Key = key;
-		viewSlot.m_ParentBuffer = slot->m_Resource->Get();
 		viewSlot.m_Backing = std::make_shared<VulkanDescriptorBacking>(
 			m_Device->Get(), nativeView, slot->m_Resource,
 			slot->m_Resource->GetAllocationSizeInBytes());
@@ -1703,7 +1701,6 @@ namespace gglab
 				continue;
 			}
 			slot.m_Key = {};
-			slot.m_ParentImage = VK_NULL_HANDLE;
 			slot.m_DescriptorIndex.reset();
 			slot.m_Backing.reset();
 			slot.m_RetirementPoints.clear();
@@ -1727,7 +1724,6 @@ namespace gglab
 				continue;
 			}
 			slot.m_Key = {};
-			slot.m_ParentBuffer = VK_NULL_HANDLE;
 			slot.m_Backing.reset();
 			slot.m_RetirementPoints.clear();
 			m_BufferViews.Retire(index);
