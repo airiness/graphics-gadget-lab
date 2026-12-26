@@ -494,6 +494,7 @@ $pythonIdentity = if ($Python) { & $Python --version } else { '' }
         'gi-probe-viewer' = 'TestGIProbeViewer.ps1'
         'gi-field-readiness' = 'TestGIFieldReadiness.ps1'
         'gi-field-readiness-repeat' = 'TestGIFieldReadinessRepeat.ps1'
+        'gi-field-experiment-recipes' = 'TestGIFieldExperimentRecipesGpu.ps1'
         'gi-field-sampling' = 'TestGIFieldSampling.ps1'
         'gi-field-baseline' = 'TestGIFieldBaseline.ps1'
         'gi-field-feedback' = 'TestGIFieldFeedback.ps1'
@@ -538,7 +539,7 @@ $pythonIdentity = if ($Python) { & $Python --version } else { '' }
         'gi-probe-viewer-contracts', 'gi-field-sampling-contracts',
         'gi-field-baseline-contracts', 'gi-field-feedback-contracts', 'gi-field-light-step-contracts',
         'gi-field-camera-independence-contracts', 'gi-field-readiness-repeat-contracts',
-        'gi-field-readiness-calibration-contracts'
+        'gi-field-readiness-calibration-contracts', 'gi-field-experiment-recipes-contracts'
     )
     foreach ($leaf in $gpuLeaves.Values) {
         [IO.File]::WriteAllText((Join-Path $runnerTests $leaf), $leafSource, (New-Object Text.UTF8Encoding($false)))
@@ -560,7 +561,7 @@ $pythonIdentity = if ($Python) { & $Python --version } else { '' }
     }
     Check (($gpuResult.suites | Where-Object name -eq 'taa-comparison').steps[0].receipt.python -eq
         $runnerPython) 'runner-forwards-selected-python-to-taa-workflow'
-    foreach ($suite in @('session-lifecycle', 'startup-readiness', 'coastal-ray-scene', 'gi-reference', 'gi-reference-tiling', 'gi-reference-convergence', 'gi-reference-materials', 'gi-specular-visibility', 'gi-probe-update', 'gi-field', 'gi-probe-inspection', 'gi-receiver-inspection', 'gi-probe-visualization', 'gi-probe-depth', 'gi-probe-temporal', 'gi-probe-selection', 'gi-probe-change', 'gi-probe-picking', 'gi-probe-viewer', 'gi-field-readiness', 'gi-field-readiness-repeat', 'gi-field-sampling', 'gi-field-baseline', 'gi-field-feedback', 'gi-field-light-step', 'gi-field-camera-independence', 'gi-invalid-updates', 'gi-receiver-cache')) {
+    foreach ($suite in @('session-lifecycle', 'startup-readiness', 'coastal-ray-scene', 'gi-reference', 'gi-reference-tiling', 'gi-reference-convergence', 'gi-reference-materials', 'gi-specular-visibility', 'gi-probe-update', 'gi-field', 'gi-probe-inspection', 'gi-receiver-inspection', 'gi-probe-visualization', 'gi-probe-depth', 'gi-probe-temporal', 'gi-probe-selection', 'gi-probe-change', 'gi-probe-picking', 'gi-probe-viewer', 'gi-field-readiness', 'gi-field-readiness-repeat', 'gi-field-experiment-recipes', 'gi-field-sampling', 'gi-field-baseline', 'gi-field-feedback', 'gi-field-light-step', 'gi-field-camera-independence', 'gi-invalid-updates', 'gi-receiver-cache')) {
         $suiteSteps = ($gpuResult.suites | Where-Object name -eq $suite).steps
         for ($index = 0; $index -lt $suiteSteps.Count; ++$index) {
             $leafResult = $suiteSteps[$index].receipt
@@ -590,10 +591,22 @@ function git {
     return $names
 }
 function Invoke-VerificationSession {
-    param([string]$Command, [string]$Session, [hashtable]$Parameters = @{})
+    param([string]$Command, [string]$Session, [hashtable]$Parameters = @{}, [switch]$AllowFailure)
     switch ($Command) {
         'start' { return @{ownership='created';runIdentity='evidence-fixture';outputLog=(Join-Path $PSScriptRoot 'native.log')} }
-        'set' { return @{batch=@{succeeded=$true}} }
+        'parameters' {
+            return @{ok=$true;revision=1;parameters=@(
+                [pscustomobject]@{id='gi_reference.probe_updates';current=1}
+            )}
+        }
+        'set' {
+            $changes = $Parameters.Changes | ConvertFrom-Json
+            if ('gi_reference.probe_shared_blend' -in $changes.id) {
+                if (-not $AllowFailure) { throw 'The retired probe blend parameter is unavailable.' }
+                return @{ok=$false}
+            }
+            return @{ok=$true;batch=@{succeeded=$true}}
+        }
         'capture' {
             $null = New-Item -ItemType Directory -Path $Parameters.OutputDirectory -Force
             return @{status='completed';publication='Published'}
