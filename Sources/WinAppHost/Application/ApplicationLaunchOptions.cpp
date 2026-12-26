@@ -703,7 +703,7 @@ namespace gglab
 			"  --output-log <absolute-file>    Write stdout and stderr to this file.\n"
 			"  --inspect-runtime             Print effective runtime paths/backend as JSON and exit.\n"
 			"  --help, -h                      Show this help text.\n"
-			"Requires the Vulkan SDK 1.3.296 for Vulkan backend builds\n"
+			"Requires the Vulkan SDK 1.4.363.1 for Vulkan backend builds\n"
 			"(GGLAB_ENABLE_VULKAN=1, the default).\n";
 	}
 }

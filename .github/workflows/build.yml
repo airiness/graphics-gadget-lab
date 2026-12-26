@@ -15,9 +15,11 @@ permissions:
   contents: read
 
 env:
-  VULKAN_SDK_VERSION: 1.3.296.0
-  VULKAN_SDK_SHA256: acb4ae0786fd3e558f8b3c36cc3eba91638984217ba8a6795ec64d2f9ffd8c4b
-  VULKAN_RUNTIME_SHA256: e0429f91cf356fe99e381f7d22e568ac81945669f1be1772d933a0d189230452
+  VULKAN_SDK_VERSION: 1.4.363.1
+  VULKAN_SDK_SHA256: c02932bd9a968b22d404536108adaacac908c081cd6b0113f5bfefc523dd0a6a
+  # LunarG publishes the 1.4.363 runtime with the SDK's .0 release.
+  VULKAN_RUNTIME_VERSION: 1.4.363.0
+  VULKAN_RUNTIME_SHA256: a25a927aa8b9f0371048f1861cf88ac3b9bc9b1fb332c42d897c8ab32695769a
 
 concurrency:
   group: build-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
@@ -154,7 +156,7 @@ jobs:
         shell: pwsh
         run: |
           $sdkRoot = Join-Path $env:RUNNER_TEMP "VulkanSDK\$env:VULKAN_SDK_VERSION"
-          $runtimeRoot = Join-Path $env:RUNNER_TEMP "VulkanRT\$env:VULKAN_SDK_VERSION"
+          $runtimeRoot = Join-Path $env:RUNNER_TEMP "VulkanRT\$env:VULKAN_RUNTIME_VERSION"
           "VULKAN_SDK=$sdkRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "VULKAN_RUNTIME=$runtimeRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
@@ -164,14 +166,14 @@ jobs:
         with:
           path: |
             ${{ runner.temp }}\VulkanSDK\${{ env.VULKAN_SDK_VERSION }}
-            ${{ runner.temp }}\VulkanRT\${{ env.VULKAN_SDK_VERSION }}
-          key: ${{ runner.os }}-${{ runner.arch }}-vulkan-${{ env.VULKAN_SDK_VERSION }}-${{ env.VULKAN_SDK_SHA256 }}-${{ env.VULKAN_RUNTIME_SHA256 }}
+            ${{ runner.temp }}\VulkanRT\${{ env.VULKAN_RUNTIME_VERSION }}
+          key: ${{ runner.os }}-${{ runner.arch }}-vulkan-${{ env.VULKAN_SDK_VERSION }}-${{ env.VULKAN_RUNTIME_VERSION }}-${{ env.VULKAN_SDK_SHA256 }}-${{ env.VULKAN_RUNTIME_SHA256 }}
 
       - name: Install Vulkan SDK and runtime
         if: steps.cache-vulkan-environment.outputs.cache-hit != 'true'
         shell: pwsh
         run: |
-          $installerName = "VulkanSDK-$env:VULKAN_SDK_VERSION-Installer.exe"
+          $installerName = "vulkansdk-windows-X64-$env:VULKAN_SDK_VERSION.exe"
           $installerPath = Join-Path $env:RUNNER_TEMP $installerName
           $installerUri =
             "https://sdk.lunarg.com/sdk/download/$env:VULKAN_SDK_VERSION/windows/$installerName"
@@ -189,10 +191,10 @@ jobs:
             exit $LASTEXITCODE
           }
 
-          $runtimeArchiveName = "VulkanRT-$env:VULKAN_SDK_VERSION-Components.zip"
+          $runtimeArchiveName = "VulkanRT-X64-$env:VULKAN_RUNTIME_VERSION-Components.zip"
           $runtimeArchivePath = Join-Path $env:RUNNER_TEMP $runtimeArchiveName
           $runtimeArchiveUri =
-            "https://sdk.lunarg.com/sdk/download/$env:VULKAN_SDK_VERSION/windows/$runtimeArchiveName"
+            "https://sdk.lunarg.com/sdk/download/$env:VULKAN_RUNTIME_VERSION/windows/$runtimeArchiveName"
 
           Invoke-WebRequest -Uri $runtimeArchiveUri -OutFile $runtimeArchivePath
 
@@ -208,7 +210,7 @@ jobs:
         shell: pwsh
         run: |
           $runtimeBin = Join-Path $env:VULKAN_RUNTIME `
-            "VulkanRT-$env:VULKAN_SDK_VERSION-Components\x64"
+            "VulkanRT-X64-$env:VULKAN_RUNTIME_VERSION-Components\x64"
           $requiredPaths = @(
             (Join-Path $env:VULKAN_SDK "Include\vulkan\vulkan.h")
             (Join-Path $env:VULKAN_SDK "Lib\vulkan-1.lib")

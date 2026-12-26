@@ -405,7 +405,6 @@ namespace gglab
 		{
 			const LabDescriptor& pendingDescriptor = m_PendingSession->GetDescriptor();
 			const LoadingProgress progress = m_PendingSession->GetPreparationProgress();
-			snapshot.m_PendingLabId = MakeLabIdSnapshot(pendingDescriptor.m_Id);
 			snapshot.m_PendingLabName = pendingDescriptor.m_DisplayName;
 			snapshot.m_LoadingFraction = progress.m_Fraction;
 			snapshot.m_LoadingStage = progress.m_Stage;

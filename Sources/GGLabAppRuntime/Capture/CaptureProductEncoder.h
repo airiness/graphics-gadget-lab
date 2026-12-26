@@ -26,7 +26,6 @@ namespace gglab
 	struct CaptureEncodedProduct
 	{
 		CapturePublicationContent m_Content;
-		std::optional<size_t> m_ImageIndex;
 		std::optional<size_t> m_GraphIndex;
 		size_t m_ResourceCount = 0;
 		std::string m_Failure;

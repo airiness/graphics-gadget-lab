@@ -59,7 +59,6 @@ namespace gglab
 			return static_cast<Box<T>*>(base)->m_Value;
 		}
 
-		void Forget(uint64_t key) noexcept { m_StoreMap.erase(key); }
 		void Clear() noexcept { m_StoreMap.clear(); }
 
 	private:

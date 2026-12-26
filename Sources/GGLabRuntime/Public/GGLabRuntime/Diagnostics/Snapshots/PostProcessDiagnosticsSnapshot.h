@@ -1,6 +1,5 @@
 #pragma once
 #include "GGLabRuntime/Diagnostics/SnapshotCommon.h"
-#include "GGLabRuntime/Graphics/PostProcess/PostProcessColorState.h"
 #include "GGLabRuntime/Graphics/PostProcess/PostProcessDebug.h"
 #include "GGLabRuntime/Graphics/PostProcess/PostProcessPreviewDiagnostics.h"
 #include "GGLabRuntime/Graphics/ViewRenderSettings.h"
@@ -19,7 +18,6 @@ namespace gglab
 		uint32_t m_Width = 0;
 		uint32_t m_Height = 0;
 		RHIFormat m_Format = RHIFormat::Unknown;
-		PostProcessColorState m_ColorState = PostProcessColorState::SceneLinearRec709;
 		float m_PreExposure = 1.0f;
 		bool m_Available = false;
 	};

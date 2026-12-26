@@ -19,7 +19,6 @@ namespace gglab
 		Vector2 m_CurrentJitterPixels = Vector2::Zero;
 		Vector2 m_CurrentJitterUV = Vector2::Zero;
 		Vector2 m_PreviousJitterUV = Vector2::Zero;
-		RHIFormat m_ResolvedColorFormat = RHIFormat::Unknown;
 		uint32_t m_Width = 0;
 		uint32_t m_Height = 0;
 		uint64_t m_GpuFrameIndex = 0;

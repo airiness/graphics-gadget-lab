@@ -55,11 +55,6 @@ namespace gglab
 				temporalResources->m_ReprojectionDiagnostics.IsValid();
 			snapshot.m_Width = temporalResources->m_Width;
 			snapshot.m_Height = temporalResources->m_Height;
-			if (temporalResources->m_ResolvedSceneColor.IsValid())
-			{
-				snapshot.m_ResolvedColorFormat = renderGraph.GetTextureDesc(
-					temporalResources->m_ResolvedSceneColor).m_Format;
-			}
 		}
 		const auto* temporalGeometry = renderGraph.GetBlackboard().TryGet<
 			RGTemporalGeometryResources>(TemporalGeometryResourcesName);

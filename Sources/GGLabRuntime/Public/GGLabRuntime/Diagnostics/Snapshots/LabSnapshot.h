@@ -153,7 +153,6 @@ namespace gglab
 		std::vector<LabDescriptorSnapshot> m_AvailableLabs;
 		LabIdSnapshot m_ActiveLabId;
 		std::string m_ActiveLabName;
-		LabIdSnapshot m_PendingLabId;
 		std::string m_PendingLabName;
 		std::string m_Category;
 		std::string m_Description;

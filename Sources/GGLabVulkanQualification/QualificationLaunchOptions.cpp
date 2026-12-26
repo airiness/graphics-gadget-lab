@@ -64,7 +64,7 @@ namespace gglab
 			"                            or device UUID/name prefix.\n"
 			"  --self-test               Run headless qualification contract tests.\n"
 			"  --help, -h                Show this help text.\n"
-			"Requires the Vulkan SDK 1.3.296 for Vulkan qualification builds\n"
+			"Requires the Vulkan SDK 1.4.363.1 for Vulkan qualification builds\n"
 			"(GGLAB_ENABLE_VULKAN=1, the default).\n";
 	}
 }

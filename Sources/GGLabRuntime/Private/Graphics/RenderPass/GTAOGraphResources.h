@@ -44,10 +44,5 @@ namespace gglab
 			return IsEvaluateValid() && m_DenoiseX.IsValid() && m_DenoiseY.IsValid() &&
 				m_FinalAO.IsValid() && m_FinalAOFormat != RHIFormat::Unknown;
 		}
-
-		[[nodiscard]] bool HasDiagnosticOutputs() const noexcept
-		{
-			return m_ReconstructedNormal.IsValid() && m_SelectedSurfaceOffset.IsValid();
-		}
 	};
 }

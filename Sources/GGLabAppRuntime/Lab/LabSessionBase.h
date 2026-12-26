@@ -63,8 +63,6 @@ namespace gglab
 		bool IsValid() const noexcept;
 		bool SetParameter(const LabParameterId& id, const LabValue& value,
 			LabChangeImpact* impact = nullptr) noexcept;
-		[[nodiscard]] std::optional<LabParameterBatchResult> SetParameters(
-			std::span<const LabParameterValue> values, std::string& error) noexcept;
 		LabChangeImpact ResetParameters() noexcept;
 		[[nodiscard]] virtual bool SupportsDeferredLightingParameter(const LabParameterId& id) const noexcept
 		{
@@ -176,7 +174,6 @@ namespace gglab
 		void UpdateCamera(float deltaTime) noexcept;
 		LabParameterSet& GetMutableParameters() noexcept { return m_Parameters; }
 		ViewRenderProfile& GetMutableViewRenderProfile() noexcept { return m_ViewRenderProfile; }
-		const LabRunConfig& GetRunConfig() const noexcept { return m_RunConfig; }
 		AssetOwnerScope& GetAssetOwnerScope() noexcept;
 		void ResetAssetInterests() noexcept;
 
@@ -189,7 +186,6 @@ namespace gglab
 		void SetRenderPipeline(std::unique_ptr<RenderPipelineBase> renderPipeline) noexcept;
 
 		DemoServices m_Services{};
-		LabRunConfig m_RunConfig{};
 		World m_World;
 
 	private:

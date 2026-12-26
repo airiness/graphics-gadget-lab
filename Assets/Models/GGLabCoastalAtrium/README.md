@@ -54,8 +54,10 @@ channel/factor and normal-direction comparisons for this authoring path.
 ```powershell
 ./Build/Output/x64/Debug/GraphicsGadgetLab.exe --demo atrium --rhi dx12 --absolute-mouse
 ./Build/Output/x64/Debug/GraphicsGadgetLab.exe --demo atrium --rhi vulkan --absolute-mouse
-./Build/Output/x64/Debug/GraphicsGadgetLab.exe --self-test app-content-registration
 ```
+
+For CPU import checks, follow the shared
+[installed-content verification](../README.md#verify-installed-content).
 
 `Demo.Playground.CoastalAtrium` uses the existing Playground preparation lifecycle,
 Forward PBR pipeline and one model entity at identity. One authored meter maps to

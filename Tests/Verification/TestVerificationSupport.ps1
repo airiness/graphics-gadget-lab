@@ -154,12 +154,12 @@ try {
             }, $true)
             . ([scriptblock]::Create($definition.Extent.Text))
         }
-        $Session = 'client-contract'; $ProtocolVersion = 4; $KeepResult = $false
+        $Session = 'client-contract'; $ProtocolVersion = 5; $KeepResult = $false
         $state = @{ calls=0; timeout=0; fail=$true; status='completed' }
         function Invoke-SessionRequest([string]$Id, [hashtable]$Request, [int]$ResponseTimeoutSeconds) {
             $state.calls++; $state.timeout = $ResponseTimeoutSeconds
             if ($state.fail) { throw 'lost transport response' }
-            return [pscustomobject]@{ protocol=4;ok=$true;jobId=$Request.jobId;status=$state.status
+            return [pscustomobject]@{ protocol=5;ok=$true;jobId=$Request.jobId;status=$state.status
                 consumed=($Request.consume -and $state.status -ne 'pending') }
         }
         $admission = [pscustomobject]@{ok=$true;jobId=17}
@@ -189,13 +189,13 @@ try {
             }, $true)
             . ([scriptblock]::Create($definition.Extent.Text))
         }
-        $Session = 'parameter-contract'; $ProtocolVersion = 4; $KeepResult = $false; $WaitConsumed = $false
+        $Session = 'parameter-contract'; $ProtocolVersion = 5; $KeepResult = $false; $WaitConsumed = $false
         $state = @{ calls=0; fail=$true; terminal=$false; revision=$null; items=@(); consumed=$false }
         function Invoke-SessionRequest([string]$Id, [hashtable]$Request, [int]$ResponseTimeoutSeconds) {
             $state.calls++
             if ($state.fail) { throw 'lost parameter query' }
             $state.consumed = $Request.consume -and $state.terminal
-            return [pscustomobject]@{ protocol=4;ok=$true;batchId=$Request.batchId;consumed=$state.consumed
+            return [pscustomobject]@{ protocol=5;ok=$true;batchId=$Request.batchId;consumed=$state.consumed
                 batch=[pscustomobject]@{ terminal=$state.terminal;revision=$state.revision;items=$state.items } }
         }
         $admission = [pscustomobject]@{ok=$true;batchId=23}
@@ -237,13 +237,13 @@ try {
                     $request = $reader.ReadLine() | ConvertFrom-Json
                     $requests += $request
                     $response = if ($index -eq 0) {
-                        @{ protocol=4; id=$request.id; ok=$true; admission='Accepted'; reason='None'; jobId=1; batchId=1
+                        @{ protocol=5; id=$request.id; ok=$true; admission='Accepted'; reason='None'; jobId=1; batchId=1
                             consumed=$false; batch=@{ batchId=1; terminal=$false; revision=$null; items=@() } }
                     } elseif ($request.PSObject.Properties['expectedRunIdentity']) {
-                        @{ protocol=4; id=$request.id; ok=$false; errorCode='ExpectedRunChanged'
+                        @{ protocol=5; id=$request.id; ok=$false; errorCode='ExpectedRunChanged'
                             runIdentity='ffffffffffffffffffffffffffffffff' }
                     } else {
-                        @{ protocol=4; id=$request.id; ok=$true; jobId=1; batchId=1; status='completed'; consumed=$request.consume
+                        @{ protocol=5; id=$request.id; ok=$true; jobId=1; batchId=1; status='completed'; consumed=$request.consume
                             batch=@{ batchId=1; terminal=$true; revision=9; items=@() } }
                     }
                     $writer = New-Object IO.StreamWriter($pipe, $encoding, 4096, $true)
@@ -433,6 +433,16 @@ switch ($Command) {
     $pythonReceipt = Get-Content $pythonPath -Raw | ConvertFrom-Json
     Check ($leaked.Count -eq 0 -and $pythonReceipt.exitCode -eq 0 -and $pythonReceipt.output -ceq '' -and
         [IO.File]::ReadAllBytes($pythonPath)[0] -eq 123) 'python-retains-empty-output-and-utf8-without-bom'
+    [IO.File]::WriteAllText($pythonFixture, "@echo plain output" + [Environment]::NewLine + "@exit /b 0" + [Environment]::NewLine)
+    $plain = @(Invoke-VerificationPython -Python $pythonFixture -Script 'plain.py' -FailureMessage 'Fixture verification failed')
+    Check ($plain.Count -eq 1 -and $plain[0] -ceq 'plain output') 'python-without-receipt-preserves-stdout'
+    $pythonLog = Join-Path $output 'python.log'
+    [IO.File]::WriteAllText($pythonFixture, "@echo stdout" + [Environment]::NewLine +
+        "@echo stderr 1>&2" + [Environment]::NewLine + "@exit /b 7" + [Environment]::NewLine)
+    Reject { Invoke-VerificationPython -Python $pythonFixture -Script 'audit.py' -LogPath $pythonLog -FailureMessage 'Fixture audit failed' } 'Fixture audit failed' 'python-log-retains-native-failure'
+    $log = [IO.File]::ReadAllText($pythonLog)
+    Check ($log -match 'stdout' -and $log -match 'stderr' -and
+        $ErrorActionPreference -eq 'Stop' -and [IO.File]::ReadAllBytes($pythonLog)[0] -eq 115) 'python-log-merges-streams-without-bom-and-restores-error-policy'
     $stopPath = Join-Path $output 'stop.json'
     $null = Stop-VerificationSession normal -ReceiptPath $stopPath -RequireCleanExit
     Check ((Get-Content $stopPath -Raw | ConvertFrom-Json).exitCode -eq 0) 'clean-stop-receipt'
@@ -484,6 +494,7 @@ $pythonIdentity = if ($Python) { & $Python --version } else { '' }
         'gi-probe-viewer' = 'TestGIProbeViewer.ps1'
         'gi-field-readiness' = 'TestGIFieldReadiness.ps1'
         'gi-field-readiness-repeat' = 'TestGIFieldReadinessRepeat.ps1'
+        'gi-field-experiment-recipes' = 'TestGIFieldExperimentRecipesGpu.ps1'
         'gi-field-sampling' = 'TestGIFieldSampling.ps1'
         'gi-field-baseline' = 'TestGIFieldBaseline.ps1'
         'gi-field-feedback' = 'TestGIFieldFeedback.ps1'
@@ -499,6 +510,7 @@ $pythonIdentity = if ($Python) { & $Python --version } else { '' }
         'gi-reference-materials' = 'TestGIReferenceMaterials.ps1'
         'coastal-ray-scene' = 'TestCoastalRayScene.ps1'
         'lighting-profiles' = 'TestLightingProfiles.ps1'
+        'sequence-view-parameters' = 'TestSequenceViewParameters.ps1'
         'sequence-parameter-events' = 'TestSequenceParameterEvents.ps1'
         'sequence-deferred-events' = 'TestDeferredSequenceEvents.ps1'
         'lab-sun-parameters' = 'TestLabSunParameters.ps1'
@@ -527,7 +539,7 @@ $pythonIdentity = if ($Python) { & $Python --version } else { '' }
         'gi-probe-viewer-contracts', 'gi-field-sampling-contracts',
         'gi-field-baseline-contracts', 'gi-field-feedback-contracts', 'gi-field-light-step-contracts',
         'gi-field-camera-independence-contracts', 'gi-field-readiness-repeat-contracts',
-        'gi-field-readiness-calibration-contracts'
+        'gi-field-readiness-calibration-contracts', 'gi-field-experiment-recipes-contracts'
     )
     foreach ($leaf in $gpuLeaves.Values) {
         [IO.File]::WriteAllText((Join-Path $runnerTests $leaf), $leafSource, (New-Object Text.UTF8Encoding($false)))
@@ -549,7 +561,7 @@ $pythonIdentity = if ($Python) { & $Python --version } else { '' }
     }
     Check (($gpuResult.suites | Where-Object name -eq 'taa-comparison').steps[0].receipt.python -eq
         $runnerPython) 'runner-forwards-selected-python-to-taa-workflow'
-    foreach ($suite in @('session-lifecycle', 'startup-readiness', 'coastal-ray-scene', 'gi-reference', 'gi-reference-tiling', 'gi-reference-convergence', 'gi-reference-materials', 'gi-specular-visibility', 'gi-probe-update', 'gi-field', 'gi-probe-inspection', 'gi-receiver-inspection', 'gi-probe-visualization', 'gi-probe-depth', 'gi-probe-temporal', 'gi-probe-selection', 'gi-probe-change', 'gi-probe-picking', 'gi-probe-viewer', 'gi-field-readiness', 'gi-field-readiness-repeat', 'gi-field-sampling', 'gi-field-baseline', 'gi-field-feedback', 'gi-field-light-step', 'gi-field-camera-independence', 'gi-invalid-updates', 'gi-receiver-cache')) {
+    foreach ($suite in @('session-lifecycle', 'startup-readiness', 'coastal-ray-scene', 'gi-reference', 'gi-reference-tiling', 'gi-reference-convergence', 'gi-reference-materials', 'gi-specular-visibility', 'gi-probe-update', 'gi-field', 'gi-probe-inspection', 'gi-receiver-inspection', 'gi-probe-visualization', 'gi-probe-depth', 'gi-probe-temporal', 'gi-probe-selection', 'gi-probe-change', 'gi-probe-picking', 'gi-probe-viewer', 'gi-field-readiness', 'gi-field-readiness-repeat', 'gi-field-experiment-recipes', 'gi-field-sampling', 'gi-field-baseline', 'gi-field-feedback', 'gi-field-light-step', 'gi-field-camera-independence', 'gi-invalid-updates', 'gi-receiver-cache')) {
         $suiteSteps = ($gpuResult.suites | Where-Object name -eq $suite).steps
         for ($index = 0; $index -lt $suiteSteps.Count; ++$index) {
             $leafResult = $suiteSteps[$index].receipt
@@ -579,10 +591,22 @@ function git {
     return $names
 }
 function Invoke-VerificationSession {
-    param([string]$Command, [string]$Session, [hashtable]$Parameters = @{})
+    param([string]$Command, [string]$Session, [hashtable]$Parameters = @{}, [switch]$AllowFailure)
     switch ($Command) {
         'start' { return @{ownership='created';runIdentity='evidence-fixture';outputLog=(Join-Path $PSScriptRoot 'native.log')} }
-        'set' { return @{batch=@{succeeded=$true}} }
+        'parameters' {
+            return @{ok=$true;revision=1;parameters=@(
+                [pscustomobject]@{id='gi_reference.probe_updates';current=1}
+            )}
+        }
+        'set' {
+            $changes = $Parameters.Changes | ConvertFrom-Json
+            if ('gi_reference.probe_shared_blend' -in $changes.id) {
+                if (-not $AllowFailure) { throw 'The retired probe blend parameter is unavailable.' }
+                return @{ok=$false}
+            }
+            return @{ok=$true;batch=@{succeeded=$true}}
+        }
         'capture' {
             $null = New-Item -ItemType Directory -Path $Parameters.OutputDirectory -Force
             return @{status='completed';publication='Published'}
@@ -737,60 +761,13 @@ Export-ModuleMember -Function git, Invoke-VerificationSession
     $execution = Invoke-VerificationScript $runner @{ Suite='resource-export-schema'; Python=$badPython; OutputDirectory=(Join-Path $output 'failed-run') }
     $result = $execution.output | ConvertFrom-Json
     Check ($execution.exitCode -ne 0 -and -not $result.ok -and $result.suites[0].steps[0].exitCode -eq 7 -and (Test-Path (Join-Path $result.directory 'result.json'))) 'runner-retains-failure-and-log'
-    # Exercise the visibility runner's actual provenance/audit functions without a GPU.
-    & {
-        $tokens = $null; $parseErrors = $null
-        $visibilityScript = Join-Path $root 'Tests/Verification/TestGISpecularVisibility.ps1'
-        $ast = [Management.Automation.Language.Parser]::ParseFile(
-            $visibilityScript, [ref]$tokens, [ref]$parseErrors)
-        Check ($parseErrors.Count -eq 0) 'visibility-runner-parses'
-        foreach ($name in @('Get-VisibilitySourceIdentity','Get-VisibilityBinaryIdentity',
-            'Assert-VisibilityIdentity','Test-VisibilityArtifacts')) {
-            $definition = $ast.Find({ param($node)
-                $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name
-            }, $true)
-            . ([scriptblock]::Create($definition.Extent.Text))
-        }
-        $root = Join-Path $fixtureDirectory 'visibility-provenance'
-        $binaryRoot = Join-Path $root 'Build/Output/x64/Develop'
-        $null = New-Item -ItemType Directory -Path "$root/Sources", $binaryRoot -Force
-        $sourceNames = @('Sources/input.cpp')
-        function git { $global:LASTEXITCODE = 0; return $sourceNames }
-        [IO.File]::WriteAllText("$root/Sources/input.cpp", 'original')
-        $originalSource = Get-VisibilitySourceIdentity
-        Assert-VisibilityIdentity $originalSource (Get-VisibilitySourceIdentity) 'Source'
-        [IO.File]::WriteAllText("$root/Sources/input.cpp", 'modified')
-        Reject { Assert-VisibilityIdentity $originalSource (Get-VisibilitySourceIdentity) 'Source' } `
-            'Source inputs changed' 'visibility-rejects-source-mutation'
-        [IO.File]::WriteAllText("$root/Sources/input.cpp", 'original')
-        [IO.File]::WriteAllText("$root/Sources/added.cpp", 'new')
-        $sourceNames += 'Sources/added.cpp'
-        Reject { Assert-VisibilityIdentity $originalSource (Get-VisibilitySourceIdentity) 'Source' } `
-            'Source inputs changed' 'visibility-rejects-source-addition'
-        $sourceNames = @()
-        Reject { Assert-VisibilityIdentity $originalSource (Get-VisibilitySourceIdentity) 'Source' } `
-            'Source inputs changed' 'visibility-rejects-source-removal'
-        foreach ($file in @('GraphicsGadgetLab.exe','gglab-shaderc.exe','dxcompiler.dll','dxil.dll')) {
-            [IO.File]::WriteAllText((Join-Path $binaryRoot $file), 'original')
-        }
-        $originalBinaries = Get-VisibilityBinaryIdentity Develop
-        Assert-VisibilityIdentity $originalBinaries (Get-VisibilityBinaryIdentity Develop) 'Executable/compiler'
-        [IO.File]::WriteAllText("$binaryRoot/gglab-shaderc.exe", 'modified')
-        Reject { Assert-VisibilityIdentity $originalBinaries (Get-VisibilityBinaryIdentity Develop) 'Executable/compiler' } `
-            'Executable/compiler inputs changed' 'visibility-rejects-compiler-mutation'
-        $audits = [Collections.Generic.List[string]]::new()
-        $rejectAudit = ''
-        function Invoke-PythonCheck([string]$Script, [string[]]$Arguments, [string]$Receipt) {
-            $audits.Add([IO.Path]::GetFileName($Script))
-            if ($Script.EndsWith($rejectAudit) -and $rejectAudit) { throw 'Invalid captured artifact' }
-        }
-        Test-VisibilityArtifacts $root
-        Check ($audits.Count -eq 3 -and
-            @('ValidateCaptureBundles.py','ValidateResourceExports.py','ValidateRenderGraphExports.py' |
-                Where-Object { $_ -notin $audits }).Count -eq 0) 'visibility-audits-all-required-artifact-contracts'
-        $rejectAudit = 'ValidateResourceExports.py'
-        Reject { Test-VisibilityArtifacts $root } 'Invalid captured artifact' 'visibility-rejects-artifact-audit-failure'
+    $evidence = Invoke-VerificationScript "$PSScriptRoot/TestVerificationEvidence.ps1" @{
+        OutputDirectory=(Join-Path $output 'evidence-producers') }
+    $evidenceResult = $evidence.output | ConvertFrom-Json
+    if ($evidence.exitCode -ne 0 -or -not $evidenceResult.ok) {
+        throw "Evidence producer contracts failed: $($evidence.output) $($evidence.error)"
     }
+    Check $true 'migrated-evidence-producers-preserve-seals-receipts-and-failures'
     $result = @{ ok=$true; checks=$checks; directory=$output }
 } catch { $result = @{ ok=$false; checks=$checks; directory=$output; error=$_.Exception.Message } }
 Write-VerificationJson (Join-Path $output 'result.json') $result

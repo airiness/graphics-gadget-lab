@@ -51,7 +51,6 @@ namespace gglab
 			settings.m_BakeConfig.m_PrefilteredSpecularSampleCount;
 		snapshot.m_PrefilteredSpecularMaxSampleLuminance =
 			settings.m_BakeConfig.m_PrefilteredSpecularMaxSampleLuminance;
-		snapshot.m_SkyboxEnabled = settings.m_EnableSkybox;
 		snapshot.m_BakeStatus = bakeScheduler->GetStatus();
 		const auto artifactCache = bakeScheduler->GetArtifactCacheStatistics();
 		snapshot.m_ArtifactCache = {

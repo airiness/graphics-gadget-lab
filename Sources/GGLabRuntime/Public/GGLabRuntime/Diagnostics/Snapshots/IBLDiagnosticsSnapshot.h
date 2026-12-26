@@ -74,7 +74,6 @@ namespace gglab
 		IBLBakeConfig m_BakeConfig{};
 		uint32_t m_PrefilteredSpecularSampleCount = 0;
 		float m_PrefilteredSpecularMaxSampleLuminance = 0.0f;
-		bool m_SkyboxEnabled = true;
 		IBLBakeStatus m_BakeStatus{};
 		IBLArtifactCacheDiagnostics m_ArtifactCache;
 		IBLDerivedDataStoreDiagnostics m_DerivedDataStore;

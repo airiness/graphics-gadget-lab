@@ -109,7 +109,6 @@ namespace gglab
 			RHIHandleSlotState m_State = RHIHandleSlotState::Free;
 			RHITextureViewKey m_Key{};
 			std::vector<RHIFencePoint> m_RetirementPoints;
-			VkImage m_ParentImage = VK_NULL_HANDLE;
 			std::optional<uint32_t> m_DescriptorIndex;
 			std::shared_ptr<VulkanDescriptorBacking> m_Backing;
 		};
@@ -124,7 +123,6 @@ namespace gglab
 			RHIHandleSlotState m_State = RHIHandleSlotState::Free;
 			RHIBufferViewKey m_Key{};
 			std::vector<RHIFencePoint> m_RetirementPoints;
-			VkBuffer m_ParentBuffer = VK_NULL_HANDLE;
 			std::shared_ptr<VulkanDescriptorBacking> m_Backing;
 		};
 

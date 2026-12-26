@@ -20,8 +20,10 @@ the exact diagnostic inputs are documented below.
 ```powershell
 ./Build/Output/x64/Debug/GraphicsGadgetLab.exe --lab gglab.lab.texture_contract --rhi dx12 --absolute-mouse
 ./Build/Output/x64/Debug/GraphicsGadgetLab.exe --lab gglab.lab.texture_contract --rhi vulkan --absolute-mouse
-./Build/Output/x64/Debug/GraphicsGadgetLab.exe --self-test app-content-registration
 ```
+
+For CPU import checks, follow the shared
+[installed-content verification](../README.md#verify-installed-content).
 
 `gglab.lab.texture_contract` is a scene Lab in the `Materials` category, selected
 as `Texture Contract` in `Lab Control > Active Lab` under `Demo.LabHost`.

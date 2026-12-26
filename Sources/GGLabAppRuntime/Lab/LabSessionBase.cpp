@@ -11,8 +11,8 @@ namespace gglab
 {
 	LabSessionBase::LabSessionBase(LabDescriptor descriptor, const LabSessionCreateInfo& createInfo,
 		std::unique_ptr<RenderPipelineBase> renderPipeline) noexcept :
-		m_Services(createInfo.m_Services), m_RunConfig(createInfo.m_RunConfig),
-		m_Descriptor(std::move(descriptor)), m_RenderPipeline(std::move(renderPipeline))
+		m_Services(createInfo.m_Services), m_Descriptor(std::move(descriptor)),
+		m_RenderPipeline(std::move(renderPipeline))
 	{
 		GGLAB_ASSERT_MSG(createInfo.IsValid(), "LabSessionBase requires valid create info.");
 
@@ -48,12 +48,6 @@ namespace gglab
 		const LabParameterId& id, const LabValue& value, LabChangeImpact* impact) noexcept
 	{
 		return m_Parameters.Set(id, value, impact);
-	}
-
-	std::optional<LabParameterBatchResult> LabSessionBase::SetParameters(
-		std::span<const LabParameterValue> values, std::string& error) noexcept
-	{
-		return m_Parameters.ApplyBatch(values, error);
 	}
 
 	void LabSessionBase::CommitPreparedParameters(LabParameterSet&& parameters) noexcept

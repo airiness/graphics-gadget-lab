@@ -369,7 +369,6 @@ namespace gglab
 		// convenience path waits for graphics idle before rebuilding.
 		[[nodiscard]] bool RecreateSwapChain(uint32_t width, uint32_t height,
 			bool vsync, std::string& outError) noexcept;
-		void SetVsync(bool vsync) noexcept { m_Vsync = vsync; }
 		[[nodiscard]] bool GetVsync() const noexcept { return m_Vsync; }
 
 		// Explicit quiesce: waits for the graphics queue and the committed
@@ -394,7 +393,6 @@ namespace gglab
 		{
 			return m_FailureDiagnostics;
 		}
-		[[nodiscard]] bool HasActiveFrame() const noexcept { return m_ActiveFrame.has_value(); }
 
 		// True when the fence point belongs to this runtime's graphics
 		// timeline and its value has completed; invalid points are
@@ -418,10 +416,6 @@ namespace gglab
 		[[nodiscard]] const VulkanImageLayoutTracker& GetLayoutTracker() const noexcept
 		{
 			return m_LayoutTracker;
-		}
-		[[nodiscard]] const VulkanFrameSlotStateMachine& GetStateMachine() const noexcept
-		{
-			return m_StateMachine;
 		}
 		[[nodiscard]] uint32_t GetFrameSlotCount() const noexcept
 		{

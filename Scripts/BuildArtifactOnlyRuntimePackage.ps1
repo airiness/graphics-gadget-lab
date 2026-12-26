@@ -83,7 +83,8 @@ function Assert-ArtifactOnlyPackage {
 
     $requiredPaths = @(
         (Join-Path $PackageRoot "GraphicsGadgetLab.exe"),
-        (Join-Path $PackageRoot "Assets"),
+        (Join-Path $PackageRoot "Assets\Models"),
+        (Join-Path $PackageRoot "Assets\Textures"),
         (Join-Path $PackageRoot `
             "ShaderArtifacts\active\$TargetProfile\program-registry.ggsh.active")
     )
@@ -93,8 +94,8 @@ function Assert-ArtifactOnlyPackage {
         }
     }
 
-    $forbiddenRootDirectories = @("Shaders", "ShaderCache", "ShaderToolchain")
-    foreach ($directoryName in $forbiddenRootDirectories) {
+    $forbiddenDirectories = @("Shaders", "ShaderCache", "ShaderToolchain", "Assets\Media")
+    foreach ($directoryName in $forbiddenDirectories) {
         $candidate = Join-Path $PackageRoot $directoryName
         if (Test-Path -LiteralPath $candidate) {
             throw "Artifact-only package contains forbidden directory '$candidate'."
@@ -332,7 +333,12 @@ foreach ($selectedBackend in $Backend) {
     if (Test-Path -LiteralPath $d3d12RuntimeRoot) {
         Copy-Item -LiteralPath $d3d12RuntimeRoot -Destination $packageRoot -Recurse
     }
-    Copy-Item -LiteralPath (Join-Path $repositoryRoot "Assets") -Destination $packageRoot -Recurse
+    $packageAssetsRoot = Join-Path $packageRoot "Assets"
+    New-Item -ItemType Directory -Path $packageAssetsRoot -Force | Out-Null
+    foreach ($assetDirectory in @("Models", "Textures")) {
+        Copy-Item -LiteralPath (Join-Path $repositoryRoot "Assets\$assetDirectory") `
+            -Destination $packageAssetsRoot -Recurse
+    }
     New-Item -ItemType Directory -Path (Join-Path $packageRoot "DerivedDataCache\IBL"), `
         (Join-Path $packageRoot "DerivedDataCache\Texture") -Force | Out-Null
 

@@ -26,8 +26,10 @@ Run from the code repository root:
 ```powershell
 ./Build/Output/x64/Debug/GraphicsGadgetLab.exe --lab gglab.lab.lighting_contract --rhi dx12 --absolute-mouse
 ./Build/Output/x64/Debug/GraphicsGadgetLab.exe --lab gglab.lab.lighting_contract --rhi vulkan --absolute-mouse
-./Build/Output/x64/Debug/GraphicsGadgetLab.exe --self-test app-content-registration
 ```
+
+For CPU import checks, follow the shared
+[installed-content verification](../README.md#verify-installed-content).
 
 Select `Lighting Contract` in `Lab Control > Active Lab` under `Demo.LabHost`.
 LabRuntime prepares the model asynchronously, commits switches through its safe
